@@ -134,3 +134,103 @@ The serializers are tested through the Django shell for:
 - Invalid percentage and minimum age.
 - Nonexistent department references.
 - Updates to students in deactivated departments.
+
+
+## REST API Endpoints
+
+The backend exposes REST APIs using Django REST Framework
+ModelViewSets and DefaultRouter.
+
+Backend base URL: http://127.0.0.1:8000/api/
+
+### Department APIs
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | /api/departments/ | List departments |
+| POST | /api/departments/ | Create department |
+| GET | /api/departments/{id}/ | Retrieve department |
+| PUT | /api/departments/{id}/ | Update department |
+| PATCH | /api/departments/{id}/ | Partially update department |
+| DELETE | /api/departments/{id}/ | Delete department |
+| GET | /api/departments/{id}/students/ | List associated students |
+
+### Student APIs
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | /api/students/ | List students |
+| POST | /api/students/ | Register student |
+| GET | /api/students/{id}/ | Retrieve student |
+| PUT | /api/students/{id}/ | Update student |
+| PATCH | /api/students/{id}/ | Partially update student |
+| DELETE | /api/students/{id}/ | Delete student |
+
+### Dashboard API
+
+GET /api/dashboard/summary/
+
+Returns:
+
+- Total departments
+- Active and inactive departments
+- Total students
+- Active, inactive and graduated students
+- Department-wise student counts
+
+### Search and Filtering
+
+- /api/departments/?search=CSE
+- /api/departments/?is_active=true
+- /api/students/?search=Rahul
+- /api/students/?department=1
+- /api/students/?status=Active
+- /api/students/?department=1&status=Active
+
+### HTTP Status Codes
+
+| Status Code | Description |
+| --- | --- |
+| 200 | Successful retrieval or update |
+| 201 | Resource created successfully |
+| 204 | Resource deleted successfully |
+| 400 | Invalid input or business rule violation |
+| 404 | Resource not found |
+| 405 | Unsupported HTTP method |
+
+Departments containing associated students cannot be deleted.
+The API returns HTTP 400 with a meaningful error message.
+
+### Query Optimization
+
+The student queryset uses select_related to retrieve associated
+department information efficiently.
+
+The dashboard uses database aggregation to calculate
+department-wise student counts.
+
+## Automated Backend Testing
+
+The project includes automated API tests using Django REST
+Framework APITestCase.
+
+Test coverage includes:
+
+- Department and student CRUD operations.
+- Full and partial updates.
+- Required and unique field validation.
+- Email, phone number, date and percentage validation.
+- Search and filtering.
+- Protected department deletion.
+- Active department eligibility.
+- Student transfers.
+- Dashboard statistics.
+- HTTP response status codes.
+
+To execute all automated tests, navigate to the backend
+directory and run:
+
+    python manage.py test --verbosity=2
+
+Django uses a separate test database to isolate test data
+from the application database.
