@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>
+    {% if page == "students" %}
+        Student Profile
+    {% else %}
+        Department Details
+    {% endif %}
+</h1>
+
+<section class="panel">
+    <div id="record-detail">Loading...</div>
+
+    <div class="actions">
+        <a class="btn" href="/{{ page }}/{{ record_id }}/edit/">Edit</a>
+        <a class="btn secondary" href="/{{ page }}/">Back</a>
+    </div>
+</section>
+
+{% if page == "departments" %}
+<section class="panel">
+    <h2>Associated Students</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="associated-students"></tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

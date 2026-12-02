@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Departments</h1>
+        <p class="subtitle">Manage academic departments</p>
+    </div>
+
+    <a class="btn" href="/departments/add/">+ Add Department</a>
+</div>
+
+<section class="panel">
+
+    <form id="filters" class="filters">
+
+        <input type="search" id="search"
+               aria-label="Search departments"
+               placeholder="Search by name or code">
+
+        <select id="is_active" aria-label="Department status">
+            <option value="">All Statuses</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+
+        <button type="submit">Search</button>
+        <button type="reset" class="secondary">Reset</button>
+
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Department</th>
+                    <th>HOD</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Students</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="records">
+                <tr><td colspan="8">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{% if record_id %}Edit Department{% else %}Add Department{% endif %}</h1>
+
+<form id="record-form" class="panel">
+
+    <div class="form-grid">
+
+        <label>
+            Department Name
+            <input name="department_name" maxlength="100" required>
+        </label>
+
+        <label>
+            Department Code
+            <input name="department_code" maxlength="10" required>
+        </label>
+
+        <label>
+            HOD Name
+            <input name="hod_name" maxlength="100" required>
+        </label>
+
+        <label>
+            Email
+            <input name="email" type="email" required>
+        </label>
+
+        <label>
+            Contact Number
+            <input name="contact_number" type="tel"
+                   pattern="[0-9]{10}" maxlength="10" required>
+        </label>
+
+        <label>
+            Established Date
+            <input name="established_date" type="date" required>
+        </label>
+
+        <label class="full-width">
+            Description
+            <textarea name="description" rows="4"></textarea>
+        </label>
+
+        <label class="checkbox-label">
+            <input name="is_active" type="checkbox" checked>
+            Active Department
+        </label>
+
+    </div>
+
+    <div class="actions">
+        <button type="submit">Save Department</button>
+        <a class="btn secondary" href="/departments/">Cancel</a>
+    </div>
+
+</form>
+
+{% endblock %}
