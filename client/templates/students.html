@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Students</h1>
+        <p class="subtitle">Manage student registrations and profiles</p>
+    </div>
+
+    <a class="btn" href="/students/add/">+ Register Student</a>
+</div>
+
+<section class="panel">
+
+    <form id="filters" class="filters">
+
+        <input type="search" id="search"
+               aria-label="Search students"
+               placeholder="Search by name or roll number">
+
+        <select id="department" aria-label="Filter by department">
+            <option value="">All Departments</option>
+        </select>
+
+        <select id="status" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Graduated">Graduated</option>
+        </select>
+
+        <button type="submit">Search</button>
+        <button type="reset" class="secondary">Reset</button>
+
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Course</th>
+                    <th>Percentage</th>
+                    <th>Admission Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="records">
+                <tr><td colspan="10">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}

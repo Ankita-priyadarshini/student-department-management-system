@@ -1,0 +1,1202 @@
+{
+  "info": {
+    "name": "Student Department Management - API Tests",
+    "description": "Run in order against local backend. Creates uniquely named temporary records and deletes them at the end. Interrupted runs may leave records.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    },
+    {
+      "key": "dept_id",
+      "value": ""
+    },
+    {
+      "key": "other_id",
+      "value": ""
+    },
+    {
+      "key": "student_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create active department",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"department_name\": \"Postman CSE {{run_id}}\",\n  \"department_code\": \"C{{run_id}}\",\n  \"description\": \"Temporary API test\",\n  \"hod_name\": \"Dr. Sharma\",\n  \"email\": \"c{{run_id}}@example.com\",\n  \"contact_number\": \"0987654321\",\n  \"established_date\": \"2000-01-01\",\n  \"is_active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run_id\", Date.now().toString().slice(-9));",
+              "[\"dept_id\", \"other_id\", \"student_id\"].forEach(k => pm.collectionVariables.unset(k));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"dept_id\", pm.response.json().id); else pm.execution.setNextRequest(null);",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json().student_count).to.eql(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create inactive department",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"department_name\": \"Postman ECE {{run_id}}\",\n  \"department_code\": \"E{{run_id}}\",\n  \"description\": \"Temporary API test\",\n  \"hod_name\": \"Dr. Sharma\",\n  \"email\": \"e{{run_id}}@example.com\",\n  \"contact_number\": \"0987654321\",\n  \"established_date\": \"2000-01-01\",\n  \"is_active\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"other_id\", pm.response.json().id); else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List departments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/departments/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retrieve department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/departments/{{dept_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/departments/?search=C{{run_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"dept_id\"))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter active departments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/departments/?is_active=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json().every(x => x.is_active)).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update department PUT",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/{{dept_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"department_name\": \"Postman CSE {{run_id}}\",\n  \"department_code\": \"C{{run_id}}\",\n  \"description\": \"Temporary API test\",\n  \"hod_name\": \"Dr. Singh\",\n  \"email\": \"c{{run_id}}@example.com\",\n  \"contact_number\": \"0987654321\",\n  \"established_date\": \"2000-01-01\",\n  \"is_active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update department PATCH",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/{{dept_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Updated test department\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate department",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"department_name\": \"Postman CSE {{run_id}}\",\n  \"department_code\": \"C{{run_id}}\",\n  \"description\": \"Temporary API test\",\n  \"hod_name\": \"Dr. Sharma\",\n  \"email\": \"c{{run_id}}@example.com\",\n  \"contact_number\": \"0987654321\",\n  \"established_date\": \"2000-01-01\",\n  \"is_active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"department_name\"); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"department_code\"); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"email\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid department email",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/{{dept_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"invalid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"email\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid department contact_number",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/{{dept_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contact_number\": \"123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"contact_number\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid department established_date",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/{{dept_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"established_date\": \"2099-01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"established_date\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roll_number\": \"ST{{run_id}}\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Student\",\n  \"email\": \"s{{run_id}}@example.com\",\n  \"phone_number\": \"9876543210\",\n  \"date_of_birth\": \"2000-05-10\",\n  \"gender\": \"Male\",\n  \"address\": \"Mumbai\",\n  \"admission_date\": \"2020-07-01\",\n  \"course_name\": \"B.Tech\",\n  \"percentage\": \"85.50\",\n  \"student_status\": \"Active\",\n  \"department\": \"{{dept_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"student_id\", pm.response.json().id); else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retrieve student",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/{{student_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search student",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/?search=ST{{run_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"student_id\"))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter student department and status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/?department={{dept_id}}&status=Active"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"student_id\"))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update student PUT",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roll_number\": \"ST{{run_id}}\",\n  \"first_name\": \"Updated\",\n  \"last_name\": \"Student\",\n  \"email\": \"s{{run_id}}@example.com\",\n  \"phone_number\": \"9876543210\",\n  \"date_of_birth\": \"2000-05-10\",\n  \"gender\": \"Male\",\n  \"address\": \"Mumbai\",\n  \"admission_date\": \"2020-07-01\",\n  \"course_name\": \"B.Tech\",\n  \"percentage\": \"85.50\",\n  \"student_status\": \"Active\",\n  \"department\": \"{{dept_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update student PATCH",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"percentage\": \"90.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roll_number\": \"ST{{run_id}}\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Student\",\n  \"email\": \"s{{run_id}}@example.com\",\n  \"phone_number\": \"9876543210\",\n  \"date_of_birth\": \"2000-05-10\",\n  \"gender\": \"Male\",\n  \"address\": \"Mumbai\",\n  \"admission_date\": \"2020-07-01\",\n  \"course_name\": \"B.Tech\",\n  \"percentage\": \"85.50\",\n  \"student_status\": \"Active\",\n  \"department\": \"{{dept_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"roll_number\"); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"email\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid student email",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"invalid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"email\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid student phone_number",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone_number\": \"123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"phone_number\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid student date_of_birth",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date_of_birth\": \"2020-01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"date_of_birth\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid student admission_date",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"admission_date\": \"2099-01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"admission_date\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid student percentage",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"percentage\": 101\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"percentage\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid student gender",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gender\": \"Invalid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"gender\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid student student_status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_status\": \"Invalid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"student_status\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject inactive admission",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roll_number\": \"NEW{{run_id}}\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Student\",\n  \"email\": \"new{{run_id}}@example.com\",\n  \"phone_number\": \"9876543210\",\n  \"date_of_birth\": \"2000-05-10\",\n  \"gender\": \"Male\",\n  \"address\": \"Mumbai\",\n  \"admission_date\": \"2020-07-01\",\n  \"course_name\": \"B.Tech\",\n  \"percentage\": \"85.50\",\n  \"student_status\": \"Active\",\n  \"department\": \"{{other_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"department\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject inactive transfer",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"department\": \"{{other_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"department\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Department student list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/departments/{{dept_id}}/students/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"student_id\"))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject linked department deletion",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/departments/{{dept_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/dashboard/summary/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"total_students\"); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"active_students\"); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"inactive_students\"); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"department_wise_students\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activate target department",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/departments/{{other_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfer student",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"department\": \"{{other_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(String(pm.response.json().department)).to.eql(String(pm.collectionVariables.get(\"other_id\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Graduate student",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/students/{{student_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_status\": \"Graduated\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard after graduation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/dashboard/summary/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response content\", function () { pm.expect(pm.response.json()).to.have.property(\"graduated_students\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unsupported dashboard method",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/dashboard/summary/",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", function () { pm.response.to.have.status(405); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete student",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/students/{{student_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deleted student not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/{{student_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete first department",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/departments/{{dept_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete second department",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/departments/{{other_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body data-api="{{ api_base_url }}"
+      data-page="{{ page }}"
+      data-id="{{ record_id|default_if_none:'' }}">
+
+    <aside class="sidebar">
+        <h2>EduManage</h2>
+        <p>Administration Portal</p>
+
+        <nav>
+            <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">
+                Dashboard
+            </a>
+
+            <a href="/departments/" class="{% if page == 'departments' %}active{% endif %}">
+                Departments
+            </a>
+
+            <a href="/students/" class="{% if page == 'students' %}active{% endif %}">
+                Students
+            </a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            Student & Department Management System
+        </header>
+
+        <div id="notification" role="status" hidden></div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Dashboard</h1>
+<p class="subtitle">Overview of departments and student records</p>
+
+<div class="stats-grid" id="dashboard">
+
+    <div class="stat-card">
+        <p>Total Departments</p>
+        <h2 id="total_departments">--</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Total Students</p>
+        <h2 id="total_students">--</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Active Students</p>
+        <h2 id="active_students">--</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Inactive Students</p>
+        <h2 id="inactive_students">--</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Graduated Students</p>
+        <h2 id="graduated_students">--</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Quick Actions</h2>
+
+    <div class="actions">
+        <a class="btn" href="/departments/add/">Add Department</a>
+        <a class="btn" href="/students/add/">Register Student</a>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Department-wise Student Count</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department Code</th>
+                    <th>Department Name</th>
+                    <th>Students</th>
+                </tr>
+            </thead>
+
+            <tbody id="department-counts">
+                <tr><td colspan="3">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}
