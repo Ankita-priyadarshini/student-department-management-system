@@ -1,0 +1,31 @@
+
+# Virtual environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs and testing
+*.log
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Submission archives
+*.zip
