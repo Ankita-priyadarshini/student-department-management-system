@@ -77,7 +77,7 @@ Project initialization in progress.
 
 ### Business Rule Decisions
 
-The following rules will be enforced at the API serializer layer:
+The following rules are enforced at the API serializer layer:
 
 - Department codes and student roll numbers are normalized to uppercase.
 - Email addresses are normalized to lowercase.
@@ -87,3 +87,50 @@ The following rules will be enforced at the API serializer layer:
 - Student transfers to inactive departments are prohibited.
 - Existing students in inactive departments may update their personal details or transfer to an active department.
 - Graduated students are excluded from the active student count.
+
+
+
+## Serializer Layer
+
+The backend uses Django REST Framework ModelSerializer classes
+to validate incoming data and serialize model instances into
+API-compatible representations.
+
+### DepartmentSerializer
+
+- Validates required fields, unique values, email format,
+  contact number and established date.
+- Normalizes department codes to uppercase.
+- Normalizes email addresses to lowercase.
+- Removes unnecessary leading and trailing whitespace.
+- Exposes the dynamically calculated student_count field.
+- Protects identifiers and timestamps from client modification.
+
+### StudentSerializer
+
+- Validates required fields, unique values, email format,
+  phone number, dates, minimum age and percentage.
+- Validates gender and student status choices.
+- Normalizes roll numbers to uppercase and emails to lowercase.
+- Validates the existence of the associated department.
+- Prevents new admissions and transfers to inactive departments.
+- Allows existing students in inactive departments to update
+  their personal details.
+- Supports full and partial updates.
+- Exposes department name and department code as read-only fields.
+
+### Serializer Testing
+
+The serializers are tested through the Django shell for:
+
+- Valid department and student creation.
+- Duplicate department validation.
+- Invalid contact number validation.
+- Data normalization.
+- Dynamic department student counts.
+- Admission to inactive departments.
+- Transfers to inactive departments.
+- Partial student updates.
+- Invalid percentage and minimum age.
+- Nonexistent department references.
+- Updates to students in deactivated departments.
